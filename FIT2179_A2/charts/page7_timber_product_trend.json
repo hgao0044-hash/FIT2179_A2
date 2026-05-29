@@ -1,0 +1,178 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 860,
+  "height": 420,
+  "title": {
+    "text": "Timber Production Has Declined Over Two Decades",
+    "subtitle": "Timber product production in Malaysia, 2000 to 2021",
+    "anchor": "start",
+    "fontSize": 20,
+    "subtitleFontSize": 13
+  },
+  "data": {
+    "url": "data/timber_products.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.state == 'Malaysia'"
+    },
+    {
+      "filter": "datum.product != 'blockboard'"
+    },
+    {
+      "calculate": "year(toDate(datum.date))",
+      "as": "year"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "production",
+          "as": "total_production"
+        }
+      ],
+      "groupby": [
+        "year",
+        "product"
+      ]
+    }
+  ],
+  "encoding": {
+    "x": {
+      "field": "year",
+      "type": "ordinal",
+      "title": "Year",
+      "axis": {
+        "labelFontSize": 12,
+        "titleFontSize": 13,
+        "labelAngle": 0
+      }
+    },
+    "y": {
+      "field": "total_production",
+      "type": "quantitative",
+      "title": "Timber production volume",
+      "scale": {
+        "zero": true
+      },
+      "axis": {
+        "format": ",.0f",
+        "labelExpr": "datum.value >= 1e6 ? round(datum.value/1e6) + 'million' : datum.value >= 1e3 ? round(datum.value/1e3) + 'thousand' : datum.value",
+        "labelFontSize": 12,
+        "titleFontSize": 13,
+        "grid": true
+      }
+    },
+    "color": {
+      "field": "product",
+      "type": "nominal",
+      "title": "Product",
+      "scale": {
+        "domain": [
+          "logs",
+          "sawn_timber",
+          "plywood",
+          "veneer",
+          "moulding"
+        ],
+        "range": [
+          "#3A3A3A",
+          "#D45D00",
+          "#7B5A9E",
+          "#D2C830",
+          "#BA5D68"
+        ]
+      },
+      "legend": {
+        "orient": "right",
+        "labelFontSize": 12,
+        "titleFontSize": 13
+      }
+    },
+    "tooltip": [
+      {
+        "field": "year",
+        "type": "ordinal",
+        "title": "Year"
+      },
+      {
+        "field": "product",
+        "type": "nominal",
+        "title": "Product"
+      },
+      {
+        "field": "total_production",
+        "type": "quantitative",
+        "title": "Timber production volume",
+        "format": ",.0f"
+      }
+    ]
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "line",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true
+      },
+      "encoding": {
+        "size": {
+          "condition": {
+            "test": "datum.product === 'logs' && (datum.year === 2000 || datum.year === 2021)",
+            "value": 80
+          },
+          "value": 18
+        }
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {
+            "year": 2021,
+            "total_production": 5570255,
+            "product": "logs",
+            "label": ["Logs:", "23 million → 5.6 million", "(2000–2021)"]
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 8,
+        "dy": -10,
+        "fontSize": 13,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal"
+        },
+        "y": {
+          "field": "total_production",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "label",
+          "type": "nominal"
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "gridColor": "#f4f2ee",
+      "domainColor": "#999",
+      "tickColor": "#999"
+    }
+  }
+}

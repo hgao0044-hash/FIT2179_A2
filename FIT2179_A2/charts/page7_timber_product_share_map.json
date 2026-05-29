@@ -1,0 +1,241 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 400,
+  "height": 280,
+  "title": {
+    "text": "Where Are Different Timber Products Concentrated?",
+    "subtitle": "State share of selected timber product in national production, 2021",
+    "anchor": "start",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "params": [
+    {
+      "name": "zoom_level",
+      "value": 1000,
+      "bind": {
+        "input": "range",
+        "min": 1000,
+        "max": 12000,
+        "step": 200,
+        "name": "Zoom: "
+      }
+    },
+    {
+      "name": "center_to",
+      "value": [
+        109.5,
+        4
+      ],
+      "bind": {
+        "input": "select",
+        "name": "Map centre: ",
+        "options": [
+          [
+            109.5,
+            4
+          ],
+          [
+            100.33,
+            5.4
+          ],
+          [
+            102.25,
+            2.2
+          ],
+          [
+            100.25,
+            6.45
+          ]
+        ],
+        "labels": [
+          "Malaysia",
+          "Pulau Pinang",
+          "Melaka",
+          "Perlis"
+        ]
+      }
+    },
+    {
+      "name": "selected_product",
+      "value": "logs",
+      "bind": {
+        "input": "select",
+        "name": "Select timber product: ",
+        "options": [
+          "logs",
+          "sawn_timber",
+          "plywood",
+          "veneer",
+          "moulding"
+        ]
+      }
+    }
+  ],
+  "projection": {
+    "type": "mercator",
+    "center": {
+      "expr": "center_to"
+    },
+    "scale": {
+      "expr": "zoom_level"
+    }
+  },
+  "layer": [
+    {
+      "data": {
+        "url": "data/world_countries.topojson",
+        "format": {
+          "type": "topojson",
+          "feature": "countries"
+        }
+      },
+      "mark": {
+        "type": "geoshape",
+        "fill": "#FFFFFF",
+        "stroke": "#D0D0D0",
+        "strokeWidth": 0.5
+      }
+    },
+    {
+      "data": {
+        "url": "data/timber_products.csv"
+      },
+      "transform": [
+        {
+          "filter": "datum.state != 'Malaysia'"
+        },
+        {
+          "filter": "year(toDate(datum.date)) == 2021"
+        },
+        {
+          "aggregate": [
+            {
+              "op": "sum",
+              "field": "production",
+              "as": "state_product_production"
+            }
+          ],
+          "groupby": [
+            "state",
+            "product"
+          ]
+        },
+        {
+          "filter": "datum.product == selected_product"
+        },
+        {
+          "joinaggregate": [
+            {
+              "op": "sum",
+              "field": "state_product_production",
+              "as": "national_product_production"
+            }
+          ],
+          "groupby": [
+            "product"
+          ]
+        },
+        {
+          "calculate": "datum.state_product_production / datum.national_product_production",
+          "as": "national_share"
+        },
+        {
+          "lookup": "state",
+          "from": {
+            "data": {
+              "url": "data/malaysia_states_timber.topojson",
+              "format": {
+                "type": "topojson",
+                "feature": "malaysia_states"
+              }
+            },
+            "key": "properties.shapeName",
+            "fields": [
+              "type",
+              "geometry",
+              "properties"
+            ]
+          }
+        }
+      ],
+      "mark": {
+        "type": "geoshape",
+        "stroke": "white",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "color": {
+          "field": "national_share",
+          "type": "quantitative",
+          "title": "National share",
+          "scale": {
+            "domain": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1
+            ],
+            "range": [
+              "#FFF8E1",
+              "#D9902F",
+              "#A55F22",
+              "#6B3A16",
+              "#2B1608"
+            ]
+          },
+          "legend": {
+            "orient": "right",
+            "format": ".0%",
+            "values": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1
+            ],
+            "titleLimit": 200,
+            "labelFontSize": 11,
+            "titleFontSize": 12
+          }
+        },
+        "tooltip": [
+          {
+            "field": "state",
+            "type": "nominal",
+            "title": "State"
+          },
+          {
+            "field": "product",
+            "type": "nominal",
+            "title": "Selected timber product"
+          },
+          {
+            "field": "state_product_production",
+            "type": "quantitative",
+            "title": "State product production",
+            "format": ",.0f"
+          },
+          {
+            "field": "national_product_production",
+            "type": "quantitative",
+            "title": "National production of this product",
+            "format": ",.0f"
+          },
+          {
+            "field": "national_share",
+            "type": "quantitative",
+            "title": "Share of national timber product production",
+            "format": ".1%"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    }
+  }
+}

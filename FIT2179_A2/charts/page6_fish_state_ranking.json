@@ -1,0 +1,86 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 400,
+  "height": 320,
+  "title": {
+    "text": "Which States Land the Most Fish?",
+    "subtitle": "Total fish landings by Malaysian state, 2022",
+    "anchor": "start",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "data": {
+    "url": "data/fish_landings.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.state != 'Malaysia' && datum.state != 'All States'"
+    },
+    {
+      "filter": "year(toDate(datum.date)) == 2022"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "landings",
+          "as": "total_landings"
+        }
+      ],
+      "groupby": [
+        "state"
+      ]
+    }
+  ],
+  "mark": {
+    "type": "bar",
+    "cornerRadiusEnd": 4,
+    "color": "#6FB6D9"
+  },
+  "encoding": {
+    "y": {
+      "field": "state",
+      "type": "nominal",
+      "sort": "-x",
+      "title": null,
+      "axis": {
+        "labelFontSize": 12
+      }
+    },
+    "x": {
+      "field": "total_landings",
+      "type": "quantitative",
+      "title": "Fish landings (metric tonnes)",
+      "axis": {
+        "format": ",.0f",
+        "labelExpr": "datum.value >= 1e6 ? round(datum.value/1e6) + 'million' : datum.value >= 1e3 ? round(datum.value/1e3) + 'thousand' : datum.value",
+        "grid": true,
+        "labelFontSize": 12,
+        "titleFontSize": 13
+      }
+    },
+    "tooltip": [
+      {
+        "field": "state",
+        "type": "nominal",
+        "title": "State"
+      },
+      {
+        "field": "total_landings",
+        "type": "quantitative",
+        "title": "Fish landings (metric tonnes)",
+        "format": ",.0f"
+      }
+    ]
+  },
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "domainColor": "#888",
+      "tickColor": "#888",
+      "gridColor": "#f4f2ee"
+    }
+  }
+}

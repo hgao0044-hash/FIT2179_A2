@@ -1,0 +1,137 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 520,
+  "height": 50,
+  "title": {
+    "text": "Why Do Some Output Ratios Look Extreme?",
+    "subtitle": "States with very small planted area, 2022",
+    "anchor": "start",
+    "fontSize": 14,
+    "subtitleFontSize": 10
+  },
+  "data": {
+    "url": "data/crops_state.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.state == 'Kuala Lumpur'"
+    },
+    {
+      "filter": "datum.date == '2022-01-01'"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "production",
+          "as": "total_production"
+        },
+        {
+          "op": "sum",
+          "field": "planted_area",
+          "as": "total_planted_area"
+        }
+      ],
+      "groupby": [
+        "state"
+      ]
+    },
+    {
+      "calculate": "datum.total_production / datum.total_planted_area",
+      "as": "output_per_hectare"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "cornerRadiusEnd": 4,
+        "color": "#C49A4A"
+      },
+      "encoding": {
+        "y": {
+          "field": "state",
+          "type": "nominal",
+          "sort": "x",
+          "title": null,
+          "axis": {
+            "labelFontSize": 11
+          }
+        },
+        "x": {
+          "field": "total_planted_area",
+          "type": "quantitative",
+          "title": "Planted area (hectares)",
+          "axis": {
+            "format": ",.0f",
+            "labelFontSize": 11,
+            "titleFontSize": 12,
+            "grid": true
+          }
+        },
+        "tooltip": [
+          {
+            "field": "state",
+            "type": "nominal",
+            "title": "State"
+          },
+          {
+            "field": "total_planted_area",
+            "type": "quantitative",
+            "title": "Planted area (hectares)",
+            "format": ",.2f"
+          },
+          {
+            "field": "total_production",
+            "type": "quantitative",
+            "title": "Total crop production (metric tonnes)",
+            "format": ",.0f"
+          },
+          {
+            "field": "output_per_hectare",
+            "type": "quantitative",
+            "title": "Actual output per hectare",
+            "format": ".2f"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "baseline": "middle",
+        "dx": 6,
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "color": "#5B3A12"
+      },
+      "encoding": {
+        "y": {
+          "field": "state",
+          "type": "nominal",
+          "sort": "x"
+        },
+        "x": {
+          "field": "total_planted_area",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "total_planted_area",
+          "type": "quantitative",
+          "format": ".1f"
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "gridColor": "#f2efe6",
+      "domainColor": "#999",
+      "tickColor": "#999"
+    }
+  }
+}

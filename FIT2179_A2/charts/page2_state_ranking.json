@@ -1,0 +1,83 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 400,
+  "height": 320,
+  "title": {
+    "text": "Crop Production Is Concentrated in a Few States",
+    "subtitle": "Total crop production by Malaysian state, 2022",
+    "anchor": "start",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "data": {
+    "url": "data/crops_state.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.state != 'Malaysia' && datum.date == '2022-01-01'"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "production",
+          "as": "total_production"
+        }
+      ],
+      "groupby": [
+        "state"
+      ]
+    }
+  ],
+  "mark": {
+    "type": "bar",
+    "cornerRadiusEnd": 4,
+    "color": "#6BBF59"
+  },
+  "encoding": {
+    "y": {
+      "field": "state",
+      "type": "nominal",
+      "sort": "-x",
+      "title": null,
+      "axis": {
+        "labelFontSize": 12
+      }
+    },
+    "x": {
+      "field": "total_production",
+      "type": "quantitative",
+      "title": "Total crop production (million metric tonnes)",
+      "axis": {
+        "format": ",.0f",
+        "labelExpr": "datum.value >= 1e6 ? round(datum.value/1e6) + 'million' : datum.value >= 1e3 ? round(datum.value/1e3) + 'thousand' : datum.value",
+        "grid": true,
+        "labelFontSize": 12,
+        "titleFontSize": 13
+      }
+    },
+    "tooltip": [
+      {
+        "field": "state",
+        "type": "nominal",
+        "title": "State"
+      },
+      {
+        "field": "total_production",
+        "type": "quantitative",
+        "title": "Total crop production (metric tonnes)",
+        "format": ",.0f"
+      }
+    ]
+  },
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "domainColor": "#888",
+      "tickColor": "#888",
+      "gridColor": "#f4f2ee"
+    }
+  }
+}

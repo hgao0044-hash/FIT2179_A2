@@ -1,0 +1,86 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 400,
+  "height": 320,
+  "title": {
+    "text": "Which States Produce the Most Timber?",
+    "subtitle": "Total timber production volume by Malaysian state, 2021",
+    "anchor": "start",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "data": {
+    "url": "data/timber_products.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.state != 'Malaysia'"
+    },
+    {
+      "filter": "year(toDate(datum.date)) == 2021"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "production",
+          "as": "total_timber_production"
+        }
+      ],
+      "groupby": [
+        "state"
+      ]
+    }
+  ],
+  "mark": {
+    "type": "bar",
+    "cornerRadiusEnd": 4,
+    "color": "#7B6B58"
+  },
+  "encoding": {
+    "y": {
+      "field": "state",
+      "type": "nominal",
+      "sort": "-x",
+      "title": null,
+      "axis": {
+        "labelFontSize": 12
+      }
+    },
+    "x": {
+      "field": "total_timber_production",
+      "type": "quantitative",
+      "title": "Timber production volume",
+      "axis": {
+        "format": ",.0f",
+        "labelExpr": "datum.value >= 1e6 ? round(datum.value/1e6) + 'million' : datum.value >= 1e3 ? round(datum.value/1e3) + 'thousand' : datum.value",
+        "grid": true,
+        "labelFontSize": 12,
+        "titleFontSize": 13
+      }
+    },
+    "tooltip": [
+      {
+        "field": "state",
+        "type": "nominal",
+        "title": "State"
+      },
+      {
+        "field": "total_timber_production",
+        "type": "quantitative",
+        "title": "Timber production volume",
+        "format": ",.0f"
+      }
+    ]
+  },
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "domainColor": "#888",
+      "tickColor": "#888",
+      "gridColor": "#f4f2ee"
+    }
+  }
+}

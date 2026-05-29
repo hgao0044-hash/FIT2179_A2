@@ -1,0 +1,252 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 400,
+  "height": 280,
+  "title": {
+    "text": "Where Are Different Crops Concentrated?",
+    "subtitle": "State share of selected crop type in national production, 2022",
+    "anchor": "start",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "params": [
+    {
+      "name": "zoom_level",
+      "value": 1000,
+      "bind": {
+        "input": "range",
+        "min": 1000,
+        "max": 12000,
+        "step": 200,
+        "name": "Zoom: "
+      }
+    },
+    {
+      "name": "center_to",
+      "value": [
+        109.5,
+        4
+      ],
+      "bind": {
+        "input": "select",
+        "name": "Map centre: ",
+        "options": [
+          [
+            109.5,
+            4
+          ],
+          [
+            101.69,
+            3.14
+          ],
+          [
+            115.23,
+            5.28
+          ],
+          [
+            100.33,
+            5.4
+          ],
+          [
+            102.25,
+            2.2
+          ],
+          [
+            100.25,
+            6.45
+          ]
+        ],
+        "labels": [
+          "Malaysia",
+          "W.P. Kuala Lumpur",
+          "W.P. Labuan",
+          "Pulau Pinang",
+          "Melaka",
+          "Perlis"
+        ]
+      }
+    },
+    {
+      "name": "selected_crop",
+      "value": "paddy",
+      "bind": {
+        "input": "select",
+        "name": "Select crop type: ",
+        "options": [
+          "cash_crops",
+          "coconut",
+          "flower",
+          "fruits",
+          "herbs",
+          "industrial_crops",
+          "paddy",
+          "spices",
+          "vegetables"
+        ]
+      }
+    }
+  ],
+  "projection": {
+    "type": "mercator",
+    "center": {
+      "expr": "center_to"
+    },
+    "scale": {
+      "expr": "zoom_level"
+    }
+  },
+  "layer": [
+    {
+      "data": {
+        "url": "data/world_countries.topojson",
+        "format": {
+          "type": "topojson",
+          "feature": "countries"
+        }
+      },
+      "mark": {
+        "type": "geoshape",
+        "fill": "#FFFFFF",
+        "stroke": "#D0D0D0",
+        "strokeWidth": 0.5
+      }
+    },
+    {
+      "data": {
+        "url": "data/crops_state.csv"
+      },
+      "transform": [
+        {
+          "filter": "datum.state != 'Malaysia' && datum.date == '2022-01-01'"
+        },
+        {
+          "aggregate": [
+            {
+              "op": "sum",
+              "field": "production",
+              "as": "state_crop_production"
+            }
+          ],
+          "groupby": [
+            "state",
+            "crop_type"
+          ]
+        },
+        {
+          "filter": "datum.crop_type == selected_crop"
+        },
+        {
+          "joinaggregate": [
+            {
+              "op": "sum",
+              "field": "state_crop_production",
+              "as": "national_crop_production"
+            }
+          ],
+          "groupby": [
+            "crop_type"
+          ]
+        },
+        {
+          "calculate": "datum.state_crop_production / datum.national_crop_production",
+          "as": "national_share"
+        },
+        {
+          "lookup": "state",
+          "from": {
+            "data": {
+              "url": "data/malaysia_states.topojson",
+              "format": {
+                "type": "topojson",
+                "feature": "malaysia_states"
+              }
+            },
+            "key": "properties.shapeName",
+            "fields": [
+              "type",
+              "geometry",
+              "properties"
+            ]
+          }
+        }
+      ],
+      "mark": {
+        "type": "geoshape",
+        "stroke": "white",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "color": {
+          "field": "national_share",
+          "type": "quantitative",
+          "title": "National share",
+          "scale": {
+            "domain": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1
+            ],
+            "range": [
+              "#EFEDDF",
+              "#B9B48E",
+              "#7D7A46",
+              "#4E4C26",
+              "#2A2810"
+            ]
+          },
+          "legend": {
+            "orient": "right",
+            "format": ".0%",
+            "values": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1
+            ],
+            "titleLimit": 160,
+            "labelFontSize": 11,
+            "titleFontSize": 12
+          }
+        },
+        "tooltip": [
+          {
+            "field": "state",
+            "type": "nominal",
+            "title": "State"
+          },
+          {
+            "field": "crop_type",
+            "type": "nominal",
+            "title": "Selected crop type"
+          },
+          {
+            "field": "state_crop_production",
+            "type": "quantitative",
+            "title": "State production",
+            "format": ",.0f"
+          },
+          {
+            "field": "national_crop_production",
+            "type": "quantitative",
+            "title": "National production of this crop type",
+            "format": ",.0f"
+          },
+          {
+            "field": "national_share",
+            "type": "quantitative",
+            "title": "Share of national crop type production",
+            "format": ".1%"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    }
+  }
+}

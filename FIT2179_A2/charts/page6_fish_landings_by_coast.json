@@ -1,0 +1,170 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 920,
+  "height": 420,
+  "title": {
+    "text": "Fish Landings Depend on the Coast",
+    "subtitle": "Monthly fish landings by coast in Malaysia, 2018 to 2022",
+    "anchor": "start",
+    "fontSize": 20,
+    "subtitleFontSize": 13
+  },
+  "data": {
+    "url": "data/fish_landings.csv"
+  },
+  "transform": [
+    {
+      "filter": "datum.state == 'All States'"
+    },
+    {
+      "filter": "datum.coast != 'all'"
+    },
+    {
+      "filter": "toDate(datum.date) < datetime(2023, 0, 1)"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "sum",
+          "field": "landings",
+          "as": "total_landings"
+        }
+      ],
+      "groupby": [
+        "date",
+        "coast"
+      ]
+    }
+  ],
+  "mark": {
+    "type": "area",
+    "opacity": 0.85
+  },
+  "encoding": {
+    "x": {
+      "field": "date",
+      "type": "temporal",
+      "title": "Year",
+      "scale": {
+        "domain": [
+          {
+            "year": 2017,
+            "month": "dec",
+            "date": 1
+          },
+          {
+            "year": 2023,
+            "month": "jan",
+            "date": 1
+          }
+        ]
+      },
+      "axis": {
+        "format": "%Y",
+        "values": [
+          {
+            "year": 2018,
+            "month": "jan",
+            "date": 1
+          },
+          {
+            "year": 2019,
+            "month": "jan",
+            "date": 1
+          },
+          {
+            "year": 2020,
+            "month": "jan",
+            "date": 1
+          },
+          {
+            "year": 2021,
+            "month": "jan",
+            "date": 1
+          },
+          {
+            "year": 2022,
+            "month": "jan",
+            "date": 1
+          },
+          {
+            "year": 2023,
+            "month": "jan",
+            "date": 1
+          }
+        ],
+        "labelFontSize": 12,
+        "titleFontSize": 13,
+        "labelAngle": 0,
+        "labelFlush": false
+      }
+    },
+    "y": {
+      "field": "total_landings",
+      "type": "quantitative",
+      "title": "Fish landings (metric tonnes)",
+      "stack": "zero",
+      "scale": {
+        "zero": true
+      },
+      "axis": {
+        "format": ",.0f",
+        "labelExpr": "datum.value >= 1e6 ? round(datum.value/1e6) + 'million' : datum.value >= 1e3 ? round(datum.value/1e3) + 'thousand' : datum.value",
+        "labelFontSize": 12,
+        "titleFontSize": 13,
+        "grid": true
+      }
+    },
+    "color": {
+      "field": "coast",
+      "type": "nominal",
+      "title": "Coast",
+      "scale": {
+        "domain": [
+          "west",
+          "east",
+          "borneo"
+        ],
+        "range": [
+          "#0D3B4C",
+          "#2E7185",
+          "#7FB8C9"
+        ]
+      },
+      "legend": {
+        "orient": "right",
+        "labelFontSize": 12,
+        "titleFontSize": 13
+      }
+    },
+    "tooltip": [
+      {
+        "field": "date",
+        "type": "temporal",
+        "title": "Date",
+        "format": "%b %Y"
+      },
+      {
+        "field": "coast",
+        "type": "nominal",
+        "title": "Coast"
+      },
+      {
+        "field": "total_landings",
+        "type": "quantitative",
+        "title": "Fish landings (metric tonnes)",
+        "format": ",.0f"
+      }
+    ]
+  },
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "gridColor": "#f4f2ee",
+      "domainColor": "#999",
+      "tickColor": "#999"
+    }
+  }
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where Does Malaysia's Supply Come From?</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #FAF7EF;
+      color: #3a3a3a;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .section { margin-bottom: 56px; }
+
+    /* ===== HERO ===== */
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .hero h1 {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 42px; font-weight: 400; color: #2c2c2c;
+      letter-spacing: 0.2px; line-height: 1.2; margin-bottom: 16px;
+    }
+    .hero .subtitle { font-size: 19px; color: #6b6b6b; margin-bottom: 32px; line-height: 1.5; }
+    .hero .intro {
+      max-width: 640px; margin: 0 auto 48px;
+      font-size: 15px; color: #777; line-height: 1.75;
+    }
+    .intro-cards { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+    .intro-cards .card { flex: 1; min-width: 260px; max-width: 340px; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: #FFFFFF; border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06); padding: 28px 30px;
+    }
+    .section--crops > .chart-card:first-of-type {
+      max-width: 980px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .card .card-icon { font-size: 34px; margin-bottom: 10px; line-height: 1; }
+    .card h3 {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 19px; font-weight: 400; color: #333; margin-bottom: 8px;
+    }
+    .card p { font-size: 14px; color: #777; line-height: 1.6; }
+
+    .intro strong,
+    .section-intro strong,
+    .card p strong,
+    .takeaway strong,
+    .final-message strong {
+      font-size: 1.12em;
+      font-weight: 700;
+      color: inherit;
+    }
+    .card--crops  { background: #EDF7EE; box-shadow: 0 4px 16px rgba(46,125,50,0.07); }
+    .card--crops h3  { color: #2E7D32; }
+    .card--fish   { background: #E8F4F6; box-shadow: 0 4px 16px rgba(63,111,127,0.07); }
+    .card--fish h3   { color: #2F6978; }
+    .card--timber { background: #F8F0E6; box-shadow: 0 4px 16px rgba(139,94,52,0.07); }
+    .card--timber h3 { color: #7A5230; }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      text-align: center;
+      margin: 0 auto 48px;
+      max-width: 760px;
+    }
+    .section-header .section-icon { font-size: 38px; margin-bottom: 6px; line-height: 1; }
+    .section-header h2 {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 30px; font-weight: 400; color: #2c2c2c; margin-bottom: 14px;
+    }
+    .section-intro { max-width: 620px; margin: 0 auto; font-size: 15px; color: #888; line-height: 1.7; }
+    .section--crops  .section-header h2 { color: #2E7D32; }
+    .section--fish   .section-header h2 { color: #2F6978; }
+    .section--timber .section-header h2 { color: #7A5230; }
+
+    /* ===== CHART CARDS ===== */
+    .chart-card {
+      background: #FFFFFF; border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      padding: 24px; margin-bottom: 24px;
+    }
+    .chart-card--grid { margin-bottom: 0; }
+    .crop-support-grid > .chart-card:nth-child(1) {
+      padding-bottom: 22px;
+    }
+    .crop-support-grid > .chart-card:nth-child(2) {
+      padding-bottom: 20px;
+    }
+    .chart-holder {
+      display: flex; justify-content: center; align-items: flex-start;
+      width: 100%;
+    }
+
+    /* ===== CROPS / TIMBER SIDE-BY-SIDE GRID ===== */
+    .crop-support-grid,
+    .fish-support-grid,
+    .timber-support-grid {
+      display: grid;
+      grid-template-columns: 0.48fr 0.52fr;
+      gap: 32px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .support-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .support-pair .chart-card,
+    .support-pair .takeaway {
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    .outlier-support-grid {
+      display: grid;
+      grid-template-columns: 0.62fr 0.38fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 28px;
+    }
+
+    .outlier-support-grid .chart-card,
+    .outlier-support-grid .takeaway {
+      margin-bottom: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 14px 20px;
+    }
+
+    .outlier-support-grid .chart-card {
+      align-items: center;
+    }
+
+    .outlier-support-grid .takeaway {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+
+    /* ===== TAKEAWAY CARDS ===== */
+    .takeaway {
+      background: #FFF8E1; border-left: 4px solid #ccc;
+      border-radius: 4px 12px 12px 4px; padding: 16px 22px; margin-bottom: 32px;
+      font-size: 14px; color: #666; line-height: 1.65;
+    }
+    .takeaway-label {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 12px; font-weight: 400; text-transform: uppercase;
+      letter-spacing: 1.2px; color: #999; margin-bottom: 6px;
+    }
+    .section--crops  .takeaway { border-left-color: #2E7D32; }
+    .section--fish   .takeaway { border-left-color: #3F6F7F; }
+    .section--timber .takeaway { border-left-color: #8B5E34; }
+
+    /* ===== SECTION DIVIDER ===== */
+    .section-divider {
+      width: 56px;
+      height: 3px;
+      margin: 28px auto 56px;
+      border-radius: 2px;
+      opacity: 0.3;
+    }
+    .section-divider--crops  { background: #2E7D32; }
+    .section-divider--fish   { background: #3F6F7F; }
+    .section-divider--timber { background: #8B5E34; }
+
+    /* ===== CONCLUSION ===== */
+    .conclusion { padding: 32px 0 56px; text-align: center; }
+    .conclusion h2 {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 28px; font-weight: 400; color: #2c2c2c; margin-bottom: 40px;
+    }
+    .conclusion .intro-cards { margin-bottom: 48px; }
+    .conclusion .final-message {
+      max-width: 660px; margin: 0 auto; padding: 28px 34px;
+      background: #FFFDF7; border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      font-size: 15px; color: #777; line-height: 1.75;
+    }
+
+    footer { text-align: center; padding: 32px 24px 48px; color: #bbb; font-size: 12px; letter-spacing: 0.5px; }
+
+    @media (max-width: 1100px) {
+      .crop-support-grid,
+      .fish-support-grid,
+      .timber-support-grid,
+      .outlier-support-grid { grid-template-columns: 1fr; }
+      .chart-card--grid { margin-bottom: 24px; }
+    }
+    @media (max-width: 900px) {
+      .hero h1 { font-size: 32px; }
+      .section-header h2 { font-size: 25px; }
+      .conclusion h2 { font-size: 23px; }
+      .intro-cards { flex-direction: column; align-items: center; }
+      .intro-cards .card { max-width: 100%; }
+      .container { padding: 0 20px; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 48px 0 36px; }
+      .hero h1 { font-size: 26px; }
+      .container { padding: 0 16px; }
+      .chart-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="container">
+    <h1>Where Does Malaysia's Supply Come From?</h1>
+    <p class="subtitle">A visual story of crops, fish and timber across land, sea and forest.</p>
+    <p class="intro">
+      Malaysia's supply is not evenly distributed. Crops are the largest part of the agriculture sector, so the story begins with land. But fish and timber follow different rules: fish depend on coastal activity and change with the seasons, while timber is shaped by long-term decline and forest-rich states. This dashboard follows the supply story from land, to sea, to forest.
+    </p>
+    <div class="intro-cards">
+      <div class="card card--crops">
+        <div class="card-icon">&#127806;</div>
+        <h3>Crops</h3>
+        <p>Crop production is concentrated in a few states, but output looks different when planted area is taken into account.</p>
+      </div>
+      <div class="card card--fish">
+        <div class="card-icon">&#128031;</div>
+        <h3>Fish</h3>
+        <p>Fish supply is seasonal: landings change across months, coasts and states, making it a more dynamic resource.</p>
+      </div>
+      <div class="card card--timber">
+        <div class="card-icon">&#129717;</div>
+        <h3>Timber</h3>
+        <p>Timber production shows long-term decline and strong concentration in forest-rich states like Sarawak and Sabah.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ===== CROPS ===== -->
+  <div class="section section--crops">
+    <div class="section-header">
+      <div class="section-icon">&#127806;</div>
+      <h2>Crops and Agricultural Land</h2>
+      <p class="section-intro">
+  The story begins on land, where crops form the backbone of Malaysia's agriculture sector. At first, crop supply looks like a story of large producers. But once output is compared with <strong>planted area</strong>, the map becomes less about size and more about intensity — total output and output per hectare answer different questions.
+</p>
+    </div>
+
+    <div class="chart-card"><div class="chart-holder" id="page4_production_per_hectare_map"></div></div>
+    <div class="takeaway">
+  <div class="takeaway-label">What to notice</div>
+  <strong>Total production</strong> alone can be <strong>misleading</strong>. When crop output is compared with <strong>planted area</strong>, smaller states may appear unusually productive because the planted base is small — <strong>intensity is not the same as total output</strong>.
+</div>
+
+    <div class="outlier-support-grid">
+      <div class="chart-card">
+        <div class="chart-holder" id="page4_small_area_outliers"></div>
+      </div>
+      <div class="takeaway">
+        <div class="takeaway-label">A word of caution</div>
+        <strong>Kuala Lumpur</strong> has only <strong>8.4 hectares</strong> of planted area. Its high output-per-hectare value does not mean it is a major farming centre — it shows how <strong>a small denominator can inflate a ratio</strong>.
+      </div>
+    </div>
+
+    <div class="crop-support-grid" style="margin-bottom:0;">
+      <div class="support-pair">
+        <div class="chart-card chart-card--grid">
+          <div class="chart-holder" id="page2_state_ranking"></div>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-label">The big picture</div>
+          Crop production is <strong>not evenly spread</strong>. <strong>Johor</strong>, <strong>Pahang</strong> and <strong>Selangor</strong> are the main crop-producing states in 2022 — <strong>these states form the backbone of national crop supply</strong>.
+        </div>
+      </div>
+      <div class="support-pair">
+        <div class="chart-card chart-card--grid">
+          <div class="chart-holder" id="page3_crop_type_share_map"></div>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-label">Crop by crop</div>
+          <strong>Different crop types draw different maps</strong>. Each <strong>selected crop</strong> has its own concentration pattern within national production — the selector lets you compare where each crop type is most important.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider section-divider--crops"></div>
+
+  <!-- ===== FISH ===== -->
+  <div class="section section--fish">
+    <div class="section-header">
+      <div class="section-icon">&#128031;</div>
+      <h2>Fish Supply and Coastal Geography</h2>
+      <p class="section-intro">After the fields, the story moves to the sea. <strong>Fish supply</strong> is more dynamic — and because fisheries contribute to national food security, monthly fluctuation is not just a pattern, it matters for supply stability.</p>
+    </div>
+
+    <div class="chart-card"><div class="chart-holder" id="page6_fish_landings_by_coast"></div></div>
+    <div class="takeaway"><div class="takeaway-label">Coast by coast</div><strong>Fish landings</strong> are not evenly distributed across coasts. The <strong>west</strong>, <strong>east</strong> and <strong>Borneo</strong> coasts each contribute differently over time — <strong>fish supply depends on where landings happen</strong>, not just on total volume.</div>
+
+    <div class="fish-support-grid" style="margin-bottom:0;">
+      <div class="support-pair">
+        <div class="chart-card chart-card--grid">
+          <div class="chart-holder" id="page6_fish_landings_trend"></div>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-label">Month by month</div><strong>Fish landings</strong> fluctuate strongly <strong>month by month</strong>. <strong>A yearly total can hide short-term rises and falls</strong> — fish supply is not stable throughout the year.
+        </div>
+      </div>
+      <div class="support-pair">
+        <div class="chart-card chart-card--grid">
+          <div class="chart-holder" id="page6_fish_state_ranking"></div>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-label">State by state</div><strong>Perak</strong>, <strong>Sabah</strong> and <strong>Selangor</strong> stand out as the major fish landing states in 2022 — <strong>these states are central to Malaysia's fish supply system</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider section-divider--fish"></div>
+
+  <!-- ===== TIMBER ===== -->
+  <div class="section section--timber">
+    <div class="section-header">
+      <div class="section-icon">&#129717;</div>
+      <h2>Timber and Forest Production</h2>
+      <p class="section-intro">The final part of the story moves inland, into forests. Unlike crops and fish, <strong>timber</strong> tells a longer-term production story — one where <strong>product dominance</strong>, <strong>production decline</strong> and <strong>forest-rich states</strong> are the main pattern.</p>
+    </div>
+
+    <div class="chart-card"><div class="chart-holder" id="page7_timber_product_trend"></div></div>
+    <div class="takeaway"><div class="takeaway-label">The long view</div><strong>Logs</strong> dominate timber production, but the long-term trend shows a <strong>clear decline from 2000 to 2021</strong>. Timber supply is not only spatially concentrated — <strong>it is also changing over time</strong>.</div>
+
+    <div class="timber-support-grid" style="margin-bottom:0;">
+      <div class="support-pair">
+        <div class="chart-card chart-card--grid">
+          <div class="chart-holder" id="page7_timber_state_ranking"></div>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-label">Where timber comes from</div><strong>Timber production</strong> is concentrated in forest-rich states. <strong>Sarawak</strong>, <strong>Sabah</strong> and <strong>Pahang</strong> remain central to timber supply — <strong>forest geography drives the pattern</strong>.
+        </div>
+      </div>
+      <div class="support-pair">
+        <div class="chart-card chart-card--grid">
+          <div class="chart-holder" id="page7_timber_product_share_map"></div>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-label">Product by product</div>Different timber products have different spatial patterns — <strong>each product follows its own supply chain geography</strong>. The selector shows how the map changes between <strong>logs</strong>, <strong>plywood</strong> and <strong>sawn timber</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="conclusion">
+  <div class="container">
+    <h2>Malaysia's Resource Systems Do Not Move Together</h2>
+    <div class="intro-cards">
+      <div class="card card--crops">
+        <div class="card-icon">&#127806;</div>
+        <h3>Crops</h3>
+        <p><strong>Crops:</strong> total output and output per hectare tell different stories — small planted areas can create extreme ratios.</p>
+      </div>
+      <div class="card card--fish">
+        <div class="card-icon">&#128031;</div>
+        <h3>Fish</h3>
+        <p><strong>Fish:</strong> supply changes month by month and differs by coast — a yearly total hides seasonal variation.</p>
+      </div>
+      <div class="card card--timber">
+        <div class="card-icon">&#129717;</div>
+        <h3>Timber</h3>
+        <p><strong>Timber:</strong> logs dominate, but production has declined over two decades and remains concentrated in forest-rich states.</p>
+      </div>
+    </div>
+    <div class="final-message">
+      <p><strong>Malaysia's supply systems are not comparable by one simple metric.</strong> <strong>Crops</strong> show the importance of measurement — total output and output per hectare answer different questions. <strong>Fish</strong> show that time and coastal geography matter — a yearly total hides monthly fluctuation, which matters for food supply stability. <strong>Timber</strong> shows the longest-term pattern — product dominance, steady decline and concentration in forest-rich states. The key insight is that supply depends on <strong>what</strong> is measured, <strong>where</strong> it is produced, and <strong>when</strong> it is observed.</p>
+    </div>
+  </div>
+</div>
+
+<footer>Data source: Department of Statistics Malaysia<br><span style="color: #aaa; font-size: 12px;">Hanyue Gao &nbsp;·&nbsp; 35826444 &nbsp;·&nbsp; 29/5/2026</span><br><span style="color: #ccc; font-size: 11px;">AI acknowledgement: ChatGPT and Claude were used for wording refinement, debugging assistance, and visual design suggestions. Final analysis and design decisions were made by the author.</span></footer>
+
+<script>
+var charts = [
+  { id: "page2_state_ranking",              spec: "charts/page2_state_ranking.json" },
+  { id: "page3_crop_type_share_map",         spec: "charts/page3_crop_type_share_map.json" },
+  { id: "page4_production_per_hectare_map",  spec: "charts/page4_production_per_hectare_map.json" },
+  { id: "page4_small_area_outliers",         spec: "charts/page4_small_area_outliers.json" },
+  { id: "page6_fish_landings_by_coast",      spec: "charts/page6_fish_landings_by_coast.json" },
+  { id: "page6_fish_landings_trend",         spec: "charts/page6_fish_landings_trend.json" },
+  { id: "page6_fish_state_ranking",          spec: "charts/page6_fish_state_ranking.json" },
+  { id: "page7_timber_product_share_map",    spec: "charts/page7_timber_product_share_map.json" },
+  { id: "page7_timber_product_trend",        spec: "charts/page7_timber_product_trend.json" },
+  { id: "page7_timber_state_ranking",        spec: "charts/page7_timber_state_ranking.json" }
+];
+
+charts.forEach(function(c) {
+  vegaEmbed("#" + c.id, c.spec, { actions: false }).catch(console.error);
+});
+</script>
+
+</body>
+</html>

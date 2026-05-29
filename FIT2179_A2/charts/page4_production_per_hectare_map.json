@@ -1,0 +1,216 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 900,
+  "height": 480,
+  "title": {
+    "text": "More Planted Land Does Not Always Mean More Output",
+    "subtitle": "Crop production per planted hectare, 2022",
+    "anchor": "start",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "params": [
+    {
+      "name": "zoom_level",
+      "value": 1800,
+      "bind": {
+        "input": "range",
+        "min": 2000,
+        "max": 12000,
+        "step": 200,
+        "name": "Zoom: "
+      }
+    },
+    {
+      "name": "center_to",
+      "value": [
+        109.5,
+        4
+      ],
+      "bind": {
+        "input": "select",
+        "name": "Map centre: ",
+        "options": [
+          [
+            109.5,
+            4
+          ],
+          [
+            101.69,
+            3.14
+          ],
+          [
+            115.23,
+            5.28
+          ],
+          [
+            100.33,
+            5.4
+          ],
+          [
+            102.25,
+            2.2
+          ],
+          [
+            100.25,
+            6.45
+          ]
+        ],
+        "labels": [
+          "Malaysia",
+          "W.P. Kuala Lumpur",
+          "W.P. Labuan",
+          "Pulau Pinang",
+          "Melaka",
+          "Perlis"
+        ]
+      }
+    }
+  ],
+  "projection": {
+    "type": "mercator",
+    "center": {
+      "expr": "center_to"
+    },
+    "scale": {
+      "expr": "zoom_level"
+    }
+  },
+  "layer": [
+    {
+      "data": {
+        "url": "data/world_countries.topojson",
+        "format": {
+          "type": "topojson",
+          "feature": "countries"
+        }
+      },
+      "mark": {
+        "type": "geoshape",
+        "fill": "#FFFFFF",
+        "stroke": "#D0D0D0",
+        "strokeWidth": 0.5
+      }
+    },
+    {
+      "data": {
+        "url": "data/crops_state.csv"
+      },
+      "transform": [
+        {
+          "filter": "datum.state != 'Malaysia' && datum.date == '2022-01-01'"
+        },
+        {
+          "aggregate": [
+            {
+              "op": "sum",
+              "field": "production",
+              "as": "total_production"
+            },
+            {
+              "op": "sum",
+              "field": "planted_area",
+              "as": "total_planted_area"
+            }
+          ],
+          "groupby": [
+            "state"
+          ]
+        },
+        {
+          "calculate": "datum.total_production / datum.total_planted_area",
+          "as": "production_per_hectare"
+        },
+        {
+          "lookup": "state",
+          "from": {
+            "data": {
+              "url": "data/malaysia_states.topojson",
+              "format": {
+                "type": "topojson",
+                "feature": "malaysia_states"
+              }
+            },
+            "key": "properties.shapeName",
+            "fields": [
+              "type",
+              "geometry",
+              "properties"
+            ]
+          }
+        }
+      ],
+      "mark": {
+        "type": "geoshape",
+        "stroke": "white",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "color": {
+          "field": "production_per_hectare",
+          "type": "quantitative",
+          "title": "Output per hectare",
+          "scale": {
+            "type": "linear",
+            "domain": [
+              0,
+              1000
+            ],
+            "clamp": true,
+            "range": [
+              "#FFF2B8",
+              "#D9E88F",
+              "#7DBB55",
+              "#2E7D32",
+              "#0B4F2A"
+            ]
+          },
+          "legend": {
+            "orient": "right",
+            "values": [
+              0,
+              250,
+              500,
+              750,
+              1000
+            ],
+            "format": ".0f",
+            "titleLimit": 180,
+            "labelFontSize": 12,
+            "titleFontSize": 13
+          }
+        },
+        "tooltip": [
+          {
+            "field": "state",
+            "type": "nominal",
+            "title": "State"
+          },
+          {
+            "field": "total_production",
+            "type": "quantitative",
+            "title": "Total crop production",
+            "format": ",.0f"
+          },
+          {
+            "field": "total_planted_area",
+            "type": "quantitative",
+            "title": "Planted area (hectares)",
+            "format": ",.2f"
+          },
+          {
+            "field": "production_per_hectare",
+            "type": "quantitative",
+            "title": "Actual output per hectare",
+            "format": ".2f"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    }
+  }
+}
